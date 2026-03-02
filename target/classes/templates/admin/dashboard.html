@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+        <div class="container-fluid">
+            <a class="navbar-brand" th:href="@{/dashboard}">
+                <i class="fas fa-leaf"></i> Campus Cleaning - Admin
+            </a>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/admin/users}">Users</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/admin/complaints}">Complaints</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/admin/reports}">Reports</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/logout}">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h3 class="mb-4"><i class="fas fa-cog"></i> Admin Dashboard</h3>
+        
+        <!-- Stats -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <h2 th:text="${totalComplaints}">0</h2>
+                    <p>Total Complaints</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <h2 class="text-warning" th:text="${pendingComplaints}">0</h2>
+                    <p>Pending</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <h2 class="text-success" th:text="${completedComplaints}">0</h2>
+                    <p>Completed</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <h2 class="text-info" th:text="${verifiedComplaints}">0</h2>
+                    <p>Verified</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-users"></i> Users</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Students</span>
+                            <strong th:text="${studentCount}">0</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Staff</span>
+                            <strong th:text="${staffCount}">0</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-clock"></i> Performance</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Average Resolution Time: <strong><span th:text="${#numbers.formatDecimal(avgResolutionTime, 1, 1)}">0</span> minutes</strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Top Staff -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-trophy"></i> Top Performing Staff</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Rank</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Points</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="staff, iter : ${topStaff}">
+                                        <td>
+                                            <span th:if="${iter.index == 0}" class="badge bg-warning">1st</span>
+                                            <span th:if="${iter.index == 1}" class="badge bg-secondary">2nd</span>
+                                            <span th:if="${iter.index == 2}" class="badge bg-danger">3rd</span>
+                                            <span th:if="${iter.index > 2}" th:text="${iter.index + 1}">4</span>
+                                        </td>
+                                        <td th:text="${staff.fullName}">Name</td>
+                                        <td th:text="${staff.email}">email</td>
+                                        <td><strong th:text="${staff.points}">0</strong></td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(topStaff)}">
+                                        <td colspan="4" class="text-center text-muted">No staff yet</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Complaints -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5>Recent Complaints</h5>
+                        <a th:href="@{/admin/complaints}" class="btn btn-sm btn-outline-success">View All</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Title</th>
+                                        <th>Location</th>
+                                        <th>Priority</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="complaint : ${recentComplaints}">
+                                        <td>#<span th:text="${complaint.id}">1</span></td>
+                                        <td th:text="${complaint.title}">Title</td>
+                                        <td th:text="${complaint.locationType}">CLASSROOM</td>
+                                        <td>
+                                            <span class="priority-badge" th:classappend="'priority-' + ${complaint.priority}" th:text="${complaint.priority}">MEDIUM</span>
+                                        </td>
+                                        <td>
+                                            <span class="status-badge" th:classappend="'status-' + ${complaint.status}" th:text="${complaint.status}">PENDING</span>
+                                        </td>
+                                        <td th:text="${#temporals.format(complaint.createdAt, 'dd-MM-yyyy')}">Date</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
